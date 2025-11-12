@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>百度地图嵌入墨刀</title>
+  <!-- 引入百度地图JS API（需替换为你的AK） -->
+  <script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=508IGZTIWdXFHJAWfWhJm7KP3JkKJMqS"></script>
+  <style>
+    /* 地图容器全屏，适配墨刀嵌入尺寸 */
+    body, html {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    #mapContainer {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="mapContainer"></div>
+  <script>
+    // 初始化地图（百度地图使用BD09坐标，以北京为例）
+    var map = new BMap.Map("mapContainer"); // 创建地图实例
+    var point = new BMap.Point(116.404, 39.915); // 创建点坐标（经度, 纬度）
+    map.centerAndZoom(point, 13); // 初始化地图，设置中心点和缩放级别（1-19）
+    map.enableScrollWheelZoom(true); // 开启鼠标滚轮缩放
+
+    // 添加标记点（示例）
+    var marker = new BMap.Marker(point); // 创建标记
+    map.addOverlay(marker); // 将标记添加到地图
+
+    // 标记点点击事件（弹出信息窗）
+    var infoWindow = new BMap.InfoWindow("这是一个示例标记点"); // 创建信息窗
+    marker.addEventListener("click", function() {
+      this.openInfoWindow(infoWindow); // 点击标记时打开信息窗
+    });
+
+    // 处理URL参数（用于墨刀交互控制）
+    function handleUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      // 控制缩放级别：若URL含?zoom=15，则设置缩放为15
+      if (params.has('zoom')) {
+        map.setZoom(Number(params.get('zoom')));
+      }
+      // 控制中心点：若URL含?center=116.4,39.9，则跳转至该坐标
+      if (params.has('center')) {
+        const [lng, lat] = params.get('center').split(',').map(Number);
+        map.setCenter(new BMap.Point(lng, lat));
+      }
+    }
+    handleUrlParams();
+  </script>
+</body>
+</html>
